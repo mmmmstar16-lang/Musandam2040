@@ -102,21 +102,23 @@ h2 { margin: 12px; }
   <p>اختاري وجهتك المستقبلية</p>
 
   <div class="grid">
-    <button class="place" onclick="openScene(1)">
-      ⚓<br>المرسى السياحي
+
+    <button class="place" disabled>
+      ⚓<br>المرسى السياحي<br><small>قريبًا</small>
     </button>
 
-    <button class="place" onclick="openScene(2)">
+    <button class="place" onclick="openScene(1)">
       🏖️<br>المنتجع الساحلي
     </button>
 
-    <button class="place" disabled>
-      ⛰️<br>المنتجع الجبلي<br><small>قريبًا</small>
+    <button class="place" onclick="openScene(2)">
+      ⛰️<br>المنتجع الجبلي
     </button>
 
     <button class="place" disabled>
       🏔️<br>مركز زوار قمة الجبل<br><small>قريبًا</small>
     </button>
+
   </div>
 </div>
 
@@ -134,8 +136,13 @@ h2 { margin: 12px; }
   vr-mode-ui="enabled: false"
   device-orientation-permission-ui="enabled: true">
 
-  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-  <a-entity mindar-image-target="targetIndex: 0" id="target"></a-entity>
+  <a-camera position="0 0 0"
+    look-controls="enabled: false"></a-camera>
+
+  <a-entity
+    mindar-image-target="targetIndex: 0"
+    id="target">
+  </a-entity>
 
 </a-scene>
 
@@ -145,28 +152,29 @@ const viewer = document.getElementById('viewer');
 const scene = document.getElementById('scene');
 const hint = document.getElementById('hint');
 
-document.querySelector('#target').addEventListener('targetFound', () => {
-  menu.style.display = 'block';
-  hint.style.display = 'none';
-});
+let imageFound = false;
 
-document.querySelector('#target').addEventListener('targetLost', () => {
-  if (viewer.style.display !== 'block') {
-    menu.style.display = 'none';
-    hint.style.display = 'block';
+document.querySelector('#target').addEventListener('targetFound', () => {
+  if (!imageFound) {
+    imageFound = true;
+    menu.style.display = 'block';
+    hint.style.display = 'none';
   }
 });
 
 function openScene(n) {
+
   if (n === 1) {
-    menu.style.display = 'none';
-    viewer.style.display = 'block';
-    scene.src = 'https://panoramagenerator.com/embed/eslcvNY4YJ';
+    window.open(
+      'https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme',
+      '_blank'
+    );
   }
 
   if (n === 2) {
-    window.location.href =
-      'https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme';
+    menu.style.display = 'none';
+    viewer.style.display = 'block';
+    scene.src = 'https://panoramagenerator.com/embed/eslcvNY4YJ';
   }
 }
 
@@ -179,3 +187,4 @@ function goBack() {
 
 </body>
 </html>
+
