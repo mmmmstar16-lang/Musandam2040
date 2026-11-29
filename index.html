@@ -2,223 +2,339 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مسندم 2040</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مسندم 2040</title>
 
-<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
-<style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #102b38;
-  color: white;
-  text-align: center;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-a-scene {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-}
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #102b38;
+      color: white;
+      text-align: center;
+    }
 
-#menu {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: #102b38;
-  padding: 25px 18px;
-  box-sizing: border-box;
-  overflow-y: auto;
-}
+    h1 {
+      margin: 20px 10px 8px;
+      color: #e8c98a;
+      font-size: 28px;
+    }
 
-h2 {
-  margin-top: 25px;
-  color: #e5c98e;
-}
+    .subtitle {
+      margin: 0 10px 18px;
+      color: #e8e8e8;
+    }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-  max-width: 600px;
-  margin: 30px auto;
-}
+    #menu {
+      display: none;
+      padding: 15px;
+      animation: appear 0.7s ease;
+    }
 
-.place {
-  min-height: 145px;
-  border: 2px solid #d8bd83;
-  border-radius: 17px;
-  background: linear-gradient(145deg,#23677a,#153d50);
-  color: white;
-  font-size: 19px;
-  font-weight: bold;
-  padding: 15px;
-  cursor: pointer;
-}
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 650px;
+      margin: 20px auto;
+    }
 
-.place:disabled {
-  opacity: 0.65;
-  cursor: default;
-}
+    .place {
+      min-height: 115px;
+      border: 2px solid #d5b779;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #245466, #173746);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 15px 8px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      box-shadow: 0 5px 15px #0005;
+    }
 
-.status {
-  display: block;
-  font-size: 13px;
-  margin-top: 9px;
-  color: #e5c98e;
-}
+    .place:active {
+      transform: scale(0.95);
+    }
 
-#hint {
-  position: fixed;
-  z-index: 5;
-  bottom: 15px;
-  left: 10px;
-  right: 10px;
-  background: #102b38;
-  padding: 12px;
-  border-radius: 10px;
-}
+    .place:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
-#viewer {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  background: #102b38;
-}
+    #hint {
+      margin: 25px 15px;
+      color: #f4dfb0;
+      font-size: 17px;
+    }
 
-#viewer iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
+    #viewer {
+      display: none;
+      width: 100%;
+      height: 75vh;
+      border: 0;
+      background: #102b38;
+    }
 
-#back {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  z-index: 2001;
-  padding: 12px 20px;
-  border: 0;
-  border-radius: 10px;
-  background: #d8bd83;
-  color: #102b38;
-  font-weight: bold;
-}
-</style>
+    #backButton, #soundButton {
+      border: 1px solid #e8c98a;
+      background: #d5b779;
+      color: #102b38;
+      padding: 11px 18px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    #backButton {
+      display: none;
+    }
+
+    #soundButton {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      z-index: 20;
+    }
+
+    .footer {
+      color: #c5d5da;
+      font-size: 13px;
+      margin: 25px 10px;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<div id="menu">
-  <h2>مسندم 2040</h2>
-  <p>اختاري وجهتك المستقبلية</p>
+  <button id="soundButton" onclick="toggleSound()">🔊 تشغيل الصوت</button>
 
-  <div class="grid">
+  <h1>مسندم 2040</h1>
+  <p class="subtitle">مستقبل عُمان</p>
 
-    <button class="place" onclick="openCoastal()">
-      🏖️<br>
-      المنتجع الساحلي
-    </button>
-
-    <button class="place" onclick="openVisitorCenter()">
-      🏔️<br>
-      مركز زوار قمة الجبل
-    </button>
-
-    <button class="place" disabled>
-      ⚓<br>
-      المرسى السياحي
-    </button>
-
-    <button class="place" disabled>
-      ⛰️<br>
-      المنتجع الجبلي
-      <span class="status">قريبًا</span>
-    </button>
-
+  <div id="hint">
+    وجّه الكاميرا نحو صورة المشروع لعرض المواقع المستقبلية
   </div>
-</div>
 
-<div id="viewer">
-  <button id="back" onclick="goBack()">العودة للأماكن</button>
-  <iframe id="scene" allowfullscreen></iframe>
-</div>
+  <div id="menu">
+    <h2 style="color:#e8c98a;">اكتشف مسندم 2040</h2>
 
-<div id="hint">
-  وجّهي الكاميرا نحو صورة مسندم 2040
-</div>
+    <div class="grid">
+      <button class="place" onclick="openCoastal()">
+        ⚓<br>مرسى سياحي
+      </button>
 
-<a-scene
-  mindar-image="imageTargetSrc: ./targets.mind; autoStart: true;"
-  color-space="sRGB"
-  vr-mode-ui="enabled: false"
-  device-orientation-permission-ui="enabled: true">
+      <button class="place" onclick="openVisitorCenter()">
+        🏔️<br>مركز زوار قمة الجبل
+      </button>
 
-  <a-camera
-    position="0 0 0"
-    look-controls="enabled: false">
-  </a-camera>
+      <button class="place" disabled>
+        🌊<br>منتجع ساحلي
+      </button>
 
-  <a-entity
-    mindar-image-target="targetIndex: 0"
-    id="target">
-  </a-entity>
+      <button class="place" disabled>
+        🌿<br>منتجع جبلي
+      </button>
+    </div>
+  </div>
 
-</a-scene>
+  <iframe id="viewer" allowfullscreen></iframe>
 
-<script>
-const menu = document.getElementById('menu');
-const viewer = document.getElementById('viewer');
-const scene = document.getElementById('scene');
-const hint = document.getElementById('hint');
+  <button id="backButton" onclick="goBack()">العودة إلى المواقع</button>
 
-let imageFound = false;
+  <p class="footer">مسندم 2040 | رؤية مستقبلية لعُمان</p>
 
-document.querySelector('#target').addEventListener('targetFound', () => {
+  <a-scene
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: true;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
 
-  if (imageFound) return;
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-  imageFound = true;
+    <a-entity mindar-image-target="targetIndex: 0" id="target">
+    </a-entity>
 
-  menu.style.display = 'block';
-  hint.style.display = 'none';
+  </a-scene>
 
-  // إيقاف التتبع بعد التعرف على الصورة
-  const arSystem =
-    document.querySelector('a-scene').systems['mindar-image-system'];
+  <script>
+    let imageFound = false;
 
-  if (arSystem) {
-    arSystem.stop();
-  }
+    // الصوت والمؤثرات
+    let audioContext = null;
+    let soundGain = null;
+    let soundEnabled = false;
 
-});
+    function startSound() {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
 
-function openCoastal() {
-  window.open(
-    'https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme',
-    '_blank'
-  );
-}
+      if (!AudioContextClass) {
+        alert("المتصفح لا يدعم تشغيل الصوت.");
+        return;
+      }
 
-function openVisitorCenter() {
-  menu.style.display = 'none';
-  viewer.style.display = 'block';
+      if (!audioContext) {
+        audioContext = new AudioContextClass();
 
-  scene.src =
-    'https://panoramagenerator.com/embed/eslcvNY4YJ';
-}
+        const noiseBuffer = audioContext.createBuffer(
+          1,
+          audioContext.sampleRate * 2,
+          audioContext.sampleRate
+        );
 
-function goBack() {
-  scene.src = 'about:blank';
-  viewer.style.display = 'none';
-  menu.style.display = 'block';
-}
-</script>
+        const data = noiseBuffer.getChannelData(0);
+
+        for (let i = 0; i < data.length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = audioContext.createBufferSource();
+        noise.buffer = noiseBuffer;
+        noise.loop = true;
+
+        const filter = audioContext.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 450;
+
+        soundGain = audioContext.createGain();
+        soundGain.gain.value = 0;
+
+        noise.connect(filter);
+        filter.connect(soundGain);
+        soundGain.connect(audioContext.destination);
+
+        noise.start();
+      }
+
+      audioContext.resume();
+      soundGain.gain.setTargetAtTime(
+        0.035,
+        audioContext.currentTime,
+        0.5
+      );
+    }
+
+    function toggleSound() {
+      const button = document.getElementById("soundButton");
+
+      if (!audioContext) {
+        startSound();
+        soundEnabled = true;
+      } else {
+        soundEnabled = !soundEnabled;
+
+        soundGain.gain.setTargetAtTime(
+          soundEnabled ? 0.035 : 0,
+          audioContext.currentTime,
+          0.3
+        );
+
+        audioContext.resume();
+      }
+
+      button.textContent = soundEnabled
+        ? "🔇 إيقاف الصوت"
+        : "🔊 تشغيل الصوت";
+    }
+
+    function playEffect() {
+      if (!soundEnabled || !audioContext) return;
+
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(
+        650,
+        audioContext.currentTime
+      );
+
+      gain.gain.setValueAtTime(0.08, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.2
+      );
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + 0.2);
+    }
+
+    // اكتشاف صورة المشروع
+    const target = document.getElementById("target");
+
+    target.addEventListener("targetFound", () => {
+      if (imageFound) return;
+
+      imageFound = true;
+
+      document.getElementById("menu").style.display = "block";
+      document.getElementById("hint").style.display = "none";
+
+      const arSystem =
+        document.querySelector("a-scene").systems["mindar-image-system"];
+
+      if (arSystem) {
+        arSystem.stop();
+      }
+    });
+
+    // المرسى السياحي
+    function openCoastal() {
+      playEffect();
+
+      window.open(
+        "https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme",
+        "_blank"
+      );
+    }
+
+    // مركز زوار قمة الجبل
+    function openVisitorCenter() {
+      playEffect();
+
+      document.getElementById("menu").style.display = "none";
+      document.getElementById("viewer").style.display = "block";
+      document.getElementById("backButton").style.display = "inline-block";
+
+      document.getElementById("viewer").src =
+        "https://panoramagenerator.com/embed/eslcvNY4YJ";
+    }
+
+    // العودة
+    function goBack() {
+      playEffect();
+
+      document.getElementById("viewer").src = "about:blank";
+      document.getElementById("viewer").style.display = "none";
+      document.getElementById("backButton").style.display = "none";
+      document.getElementById("menu").style.display = "block";
+    }
+  </script>
 
 </body>
 </html>
