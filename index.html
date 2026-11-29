@@ -12,56 +12,83 @@
 <style>
 body {
   margin: 0;
-  font-family: Arial;
+  font-family: Arial, sans-serif;
   background: #102b38;
   color: white;
   text-align: center;
+}
+
+a-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
 }
 
 #menu {
   display: none;
   position: fixed;
   inset: 0;
+  z-index: 1000;
   background: #102b38;
-  z-index: 10;
-  padding: 20px;
+  padding: 25px 18px;
   box-sizing: border-box;
-  overflow: auto;
+  overflow-y: auto;
 }
 
-h2 { margin: 12px; }
+h2 {
+  margin-top: 25px;
+  color: #e5c98e;
+}
 
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 15px;
   max-width: 600px;
-  margin: 25px auto;
+  margin: 30px auto;
 }
 
 .place {
-  min-height: 130px;
+  min-height: 145px;
   border: 2px solid #d8bd83;
-  border-radius: 16px;
+  border-radius: 17px;
   background: linear-gradient(145deg,#23677a,#153d50);
   color: white;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: bold;
   padding: 15px;
   cursor: pointer;
 }
 
 .place:disabled {
-  opacity: .5;
-  cursor: not-allowed;
+  opacity: 0.65;
+  cursor: default;
+}
+
+.status {
+  display: block;
+  font-size: 13px;
+  margin-top: 9px;
+  color: #e5c98e;
+}
+
+#hint {
+  position: fixed;
+  z-index: 5;
+  bottom: 15px;
+  left: 10px;
+  right: 10px;
+  background: #102b38;
+  padding: 12px;
+  border-radius: 10px;
 }
 
 #viewer {
   display: none;
   position: fixed;
   inset: 0;
+  z-index: 2000;
   background: #102b38;
-  z-index: 20;
 }
 
 #viewer iframe {
@@ -74,23 +101,13 @@ h2 { margin: 12px; }
   position: absolute;
   top: 15px;
   right: 15px;
-  z-index: 2;
+  z-index: 2001;
   padding: 12px 20px;
   border: 0;
   border-radius: 10px;
   background: #d8bd83;
   color: #102b38;
   font-weight: bold;
-}
-
-#hint {
-  position: fixed;
-  bottom: 15px;
-  left: 10px;
-  right: 10px;
-  z-index: 5;
-  background: #102b38;
-  padding: 10px;
 }
 </style>
 </head>
@@ -103,20 +120,25 @@ h2 { margin: 12px; }
 
   <div class="grid">
 
-    <button class="place" disabled>
-      ⚓<br>المرسى السياحي<br><small>قريبًا</small>
+    <button class="place" onclick="openCoastal()">
+      🏖️<br>
+      المنتجع الساحلي
     </button>
 
-    <button class="place" onclick="openScene(1)">
-      🏖️<br>المنتجع الساحلي
-    </button>
-
-    <button class="place" onclick="openScene(2)">
-      ⛰️<br>المنتجع الجبلي
+    <button class="place" onclick="openVisitorCenter()">
+      🏔️<br>
+      مركز زوار قمة الجبل
     </button>
 
     <button class="place" disabled>
-      🏔️<br>مركز زوار قمة الجبل<br><small>قريبًا</small>
+      ⚓<br>
+      المرسى السياحي
+    </button>
+
+    <button class="place" disabled>
+      ⛰️<br>
+      المنتجع الجبلي
+      <span class="status">قريبًا</span>
     </button>
 
   </div>
@@ -127,17 +149,20 @@ h2 { margin: 12px; }
   <iframe id="scene" allowfullscreen></iframe>
 </div>
 
-<div id="hint">وجّهي الكاميرا نحو صورة مسندم 2040</div>
+<div id="hint">
+  وجّهي الكاميرا نحو صورة مسندم 2040
+</div>
 
 <a-scene
   mindar-image="imageTargetSrc: ./targets.mind; autoStart: true;"
   color-space="sRGB"
-  renderer="colorManagement: true, physicallyCorrectLights"
   vr-mode-ui="enabled: false"
   device-orientation-permission-ui="enabled: true">
 
-  <a-camera position="0 0 0"
-    look-controls="enabled: false"></a-camera>
+  <a-camera
+    position="0 0 0"
+    look-controls="enabled: false">
+  </a-camera>
 
   <a-entity
     mindar-image-target="targetIndex: 0"
@@ -155,27 +180,37 @@ const hint = document.getElementById('hint');
 let imageFound = false;
 
 document.querySelector('#target').addEventListener('targetFound', () => {
-  if (!imageFound) {
-    imageFound = true;
-    menu.style.display = 'block';
-    hint.style.display = 'none';
+
+  if (imageFound) return;
+
+  imageFound = true;
+
+  menu.style.display = 'block';
+  hint.style.display = 'none';
+
+  // إيقاف التتبع بعد التعرف على الصورة
+  const arSystem =
+    document.querySelector('a-scene').systems['mindar-image-system'];
+
+  if (arSystem) {
+    arSystem.stop();
   }
+
 });
 
-function openScene(n) {
+function openCoastal() {
+  window.open(
+    'https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme',
+    '_blank'
+  );
+}
 
-  if (n === 1) {
-    window.open(
-      'https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme',
-      '_blank'
-    );
-  }
+function openVisitorCenter() {
+  menu.style.display = 'none';
+  viewer.style.display = 'block';
 
-  if (n === 2) {
-    menu.style.display = 'none';
-    viewer.style.display = 'block';
-    scene.src = 'https://panoramagenerator.com/embed/eslcvNY4YJ';
-  }
+  scene.src =
+    'https://panoramagenerator.com/embed/eslcvNY4YJ';
 }
 
 function goBack() {
@@ -187,4 +222,3 @@ function goBack() {
 
 </body>
 </html>
-
