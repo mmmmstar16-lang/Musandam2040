@@ -93,7 +93,13 @@ h1 {
   font-weight: bold;
   cursor: pointer;
 }
-
+#backButton {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 9999;
+}
+  
 .main-button:disabled {
   opacity: .65;
   cursor: wait;
@@ -397,6 +403,7 @@ target.addEventListener("targetLost", () => {
 
 
 // COASTAL RESORT
+
 
 function openCoastal() {
   showScreen("viewer");
