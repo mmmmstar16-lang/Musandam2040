@@ -2,616 +2,599 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Musandam 2040 | The Future of Oman</title>
 
-<title>Musandam 2040 | The Future of Oman</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
-<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <style>
+    * { box-sizing: border-box; }
 
-<style>
-* {
-  box-sizing: border-box;
-}
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: Arial, sans-serif;
+      background: #102b27;
+      color: #fff;
+      text-align: center;
+    }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #102b27;
-  color: white;
-  text-align: center;
-}
+    a-scene {
+      position: fixed !important;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
 
-a-scene {
-  position: fixed !important;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 1;
-  pointer-events: none;
-}
+    .screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      overflow-y: auto;
+      padding: 28px 16px;
+      background:
+        linear-gradient(rgba(8,35,29,.90), rgba(8,35,29,.96)),
+        radial-gradient(circle at top, #47735c, #102b27);
+    }
 
-#menu {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  padding: 25px 16px;
-  background:
-    linear-gradient(rgba(8,35,29,.88), rgba(8,35,29,.95)),
-    radial-gradient(circle at top, #47735c, #102b27);
-  overflow-y: auto;
-}
+    #startScreen {
+      display: flex;
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+    }
 
-h1 {
-  margin-top: 35px;
-  color: #e8d2a0;
-  font-size: 32px;
-  letter-spacing: 2px;
-}
+    #scanScreen {
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+    }
 
-.subtitle {
-  color: #d7e6d9;
-  margin-bottom: 30px;
-  font-size: 15px;
-}
+    #menu { z-index: 100; }
+    #viewer { z-index: 200; padding: 0; background: #102b27; }
+    #notice {
+      z-index: 300;
+      background: rgba(0,0,0,.72);
+      align-items: center;
+      justify-content: center;
+    }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  max-width: 520px;
-  margin: 20px auto;
-}
+    .welcome-card, .notice-card {
+      width: min(100%, 440px);
+      padding: 30px 22px;
+      border: 1px solid #d5bd85;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #31594a, #183b32);
+      box-shadow: 0 10px 35px #0008;
+    }
 
-.place {
-  min-height: 140px;
-  border: 1px solid #d5bd85;
-  border-radius: 18px;
-  background: linear-gradient(145deg, #31594a, #183b32);
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  padding: 15px 8px;
-  cursor: pointer;
-  box-shadow: 0 5px 15px #0005;
-  transition: .25s ease;
-  position: relative;
-  z-index: 101;
-  pointer-events: auto;
-}
+    h1 {
+      margin: 12px 0;
+      color: #e8d2a0;
+      font-size: clamp(26px, 7vw, 36px);
+      letter-spacing: 1.5px;
+    }
 
-.place:hover {
-  transform: translateY(-5px);
-  background: linear-gradient(145deg, #497762, #244b3e);
-  border-color: #f2dca9;
-}
+    .subtitle {
+      color: #d7e6d9;
+      line-height: 1.6;
+      margin: 12px auto 24px;
+      font-size: 14px;
+    }
 
-.place:active {
-  transform: scale(.96);
-}
+    .main-button, #soundButton, #backButton, #closeNotice {
+      border: 1px solid #e8d2a0;
+      border-radius: 28px;
+      background: #e8d2a0;
+      color: #17372e;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-.place span {
-  display: block;
-  font-size: 38px;
-  margin-bottom: 12px;
-}
+    .main-button:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
 
-#soundButton {
-  margin: 18px auto;
-  padding: 13px 22px;
-  border: 1px solid #e8d2a0;
-  border-radius: 30px;
-  background: #e8d2a0;
-  color: #17372e;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  position: relative;
-  z-index: 101;
-}
+    #menu { padding-top: 25px; }
+    #menu h1 { margin-top: 20px; }
 
-#soundButton:hover {
-  background: #f5e5bd;
-}
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 520px;
+      margin: 24px auto;
+    }
 
-#soundStatus {
-  color: #d7e6d9;
-  font-size: 13px;
-  min-height: 20px;
-  padding: 0 10px;
-}
+    .place {
+      min-height: 135px;
+      border: 1px solid #d5bd85;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #31594a, #183b32);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 15px 8px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px #0005;
+      transition: transform .2s ease, background .2s ease;
+      position: relative;
+      z-index: 110;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
 
-#hint {
-  color: #e8d2a0;
-  margin-top: 25px;
-  font-size: 14px;
-}
+    .place:active { transform: scale(.97); }
+    .place:hover {
+      background: linear-gradient(145deg, #497762, #244b3e);
+    }
 
-footer {
-  color: #c8d6c7;
-  margin-top: 30px;
-  padding-bottom: 20px;
-  font-size: 13px;
-}
+    .place span {
+      display: block;
+      font-size: 38px;
+      margin-bottom: 12px;
+    }
 
-#viewer {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: #102b27;
-}
+    .place small {
+      display: block;
+      margin-top: 8px;
+      color: #e8d2a0;
+      font-weight: normal;
+    }
 
-#viewer iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
+    #soundButton { margin: 10px auto; }
 
-#backButton {
-  position: absolute;
-  z-index: 202;
-  top: 15px;
-  left: 15px;
-  padding: 12px 20px;
-  border: 0;
-  border-radius: 25px;
-  background: #e8d2a0;
-  color: #17372e;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 3px 10px #0005;
-}
+    #soundStatus, #hint {
+      color: #d7e6d9;
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 0 12px;
+    }
 
-#notice {
-  display: none;
-  position: fixed;
-  z-index: 300;
-  inset: 0;
-  background: rgba(0,0,0,.65);
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
+    #hint {
+      color: #e8d2a0;
+      margin-top: 22px;
+    }
 
-.notice-card {
-  background: #183b32;
-  border: 1px solid #d5bd85;
-  border-radius: 20px;
-  padding: 28px 22px;
-  max-width: 350px;
-  width: 100%;
-  box-shadow: 0 10px 35px #0008;
-}
+    footer {
+      color: #c8d6c7;
+      margin: 25px 0 12px;
+      font-size: 12px;
+    }
 
-.notice-card .notice-icon {
-  font-size: 42px;
-  margin-bottom: 12px;
-}
+    #viewer iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
 
-.notice-card h2 {
-  color: #e8d2a0;
-  font-size: 21px;
-}
+    #backButton {
+      position: absolute;
+      z-index: 220;
+      top: 15px;
+      left: 15px;
+    }
 
-.notice-card p {
-  color: #d7e6d9;
-  line-height: 1.6;
-  font-size: 14px;
-}
+    .notice-card { max-width: 350px; }
+    .notice-icon { font-size: 42px; }
 
-#closeNotice {
-  margin-top: 12px;
-  padding: 11px 28px;
-  background: #e8d2a0;
-  color: #17372e;
-  border: 0;
-  border-radius: 25px;
-  font-weight: bold;
-  cursor: pointer;
-}
+    .notice-card h2 {
+      color: #e8d2a0;
+      font-size: 21px;
+    }
 
-@media (max-width: 380px) {
-  h1 { font-size: 26px; }
-  .place { font-size: 14px; }
-  .place span { font-size: 32px; }
-}
-</style>
+    .notice-card p {
+      color: #d7e6d9;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    @media (max-width: 380px) {
+      .place { font-size: 14px; min-height: 125px; }
+      .place span { font-size: 32px; }
+    }
+  </style>
 </head>
 
 <body>
 
-<!-- MAIN MENU -->
+  <!-- START SCREEN -->
+  <section id="startScreen" class="screen">
+    <div class="welcome-card">
+      <div style="font-size:48px">🇴🇲</div>
+      <h1>MUSANDAM 2040</h1>
 
-<div id="menu">
+      <div class="subtitle">
+        THE FUTURE OF OMAN<br>
+        Discover the beauty and future of Musandam.
+      </div>
 
-  <h1>MUSANDAM 2040</h1>
+      <button id="startButton" class="main-button"
+        type="button" onclick="startExperience()">
+        Start Experience
+      </button>
 
-  <div class="subtitle">
-    THE FUTURE OF OMAN | DISCOVER THE BEAUTY OF MUSANDAM
-  </div>
+      <p id="startMessage" class="subtitle" aria-live="polite">
+        Tap Start Experience and allow camera access when your browser asks.
+      </p>
+    </div>
+  </section>
 
-  <div class="grid">
+  <!-- SCAN SCREEN -->
+  <section id="scanScreen" class="screen">
+    <div class="welcome-card">
+      <h1>SCAN THE IMAGE</h1>
 
-    <button class="place" onclick="openCoastal()">
-      <span>🌊</span>
-      Coastal Resort
+      <div class="subtitle">
+        Point your camera at the Musandam 2040 target image.
+      </div>
+
+      <p id="scanMessage" class="subtitle" aria-live="polite">
+        Looking for the image...
+      </p>
+
+      <button class="main-button" type="button" onclick="retryCamera()">
+        Retry Camera
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN MENU -->
+  <section id="menu" class="screen">
+    <h1>MUSANDAM 2040</h1>
+
+    <div class="subtitle">
+      THE FUTURE OF OMAN | DISCOVER THE BEAUTY OF MUSANDAM
+    </div>
+
+    <div class="grid">
+
+      <button class="place" type="button" onclick="openCoastal()">
+        <span>🌊</span>
+        Coastal Resort
+      </button>
+
+      <button class="place" type="button" onclick="openVisitorCenter()">
+        <span>🏔️</span>
+        Mountain Top Visitor Center
+      </button>
+
+      <button class="place" type="button" onclick="openMarina()">
+        <span>⚓</span>
+        Tourist Marina
+      </button>
+
+      <button class="place" type="button" onclick="openMountainResort()">
+        <span>🌿</span>
+        Mountain Resort
+        <small>Coming Soon</small>
+      </button>
+
+    </div>
+
+    <button id="soundButton" type="button" onclick="toggleSound()">
+      🔊 Play Nature Sounds
     </button>
 
-    <button class="place" onclick="openVisitorCenter()">
-      <span>🏔️</span>
-      Mountain Top Visitor Center
+    <div id="soundStatus" aria-live="polite">
+      Ocean waves • Birds • Flowing water
+    </div>
+
+    <div id="hint">
+      Choose your destination and explore the future of Musandam.
+    </div>
+
+    <footer>
+      MUSANDAM 2040 | THE FUTURE OF OMAN 🇴🇲
+    </footer>
+  </section>
+
+  <!-- PANORAMA VIEWER -->
+  <section id="viewer" class="screen">
+    <button id="backButton" type="button" onclick="goBack()">
+      ← Back to Menu
     </button>
 
-    <button class="place" onclick="openMarina()">
-      <span>⚓</span>
-      Tourist Marina
-    </button>
+    <iframe
+      id="sceneFrame"
+      title="Musandam panoramic experience"
+      allow="fullscreen; autoplay; gyroscope; accelerometer"
+      allowfullscreen>
+    </iframe>
+  </section>
 
-    <button class="place" onclick="openMountainResort()">
-      <span>🌿</span>
-      Mountain Resort
-    </button>
+  <!-- INFORMATION POPUP -->
+  <section id="notice" class="screen">
+    <div class="notice-card">
+      <div class="notice-icon" id="noticeIcon">⚓</div>
+      <h2 id="noticeTitle">Tourist Marina</h2>
+      <p id="noticeText"></p>
 
-  </div>
+      <button id="closeNotice" type="button" onclick="closeNotice()">
+        Continue Exploring
+      </button>
+    </div>
+  </section>
 
-  <button id="soundButton" onclick="toggleSound()">
-    🔊 Play Nature Sounds
-  </button>
+  <!-- AUGMENTED REALITY -->
+  <a-scene
+    id="arScene"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: no; uiLoading: no;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
 
-  <div id="soundStatus">
-    Ocean Waves • Birds • Flowing Water • Gentle Breeze
-  </div>
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-  <div id="hint">
-    Choose your destination and explore the future of Musandam.
-  </div>
+    <a-entity
+      id="imageTarget"
+      mindar-image-target="targetIndex: 0">
+    </a-entity>
 
-  <footer>
-    MUSANDAM 2040 | THE FUTURE OF OMAN 🇴🇲
-  </footer>
-
-</div>
-
-
-<!-- PANORAMA VIEWER -->
-
-<div id="viewer">
-
-  <button id="backButton" onclick="goBack()">
-    ← Back to Menu
-  </button>
-
-  <iframe
-    id="sceneFrame"
-    allow="fullscreen; autoplay; gyroscope; accelerometer"
-    allowfullscreen>
-  </iframe>
-
-</div>
-
-
-<!-- COMING SOON MESSAGE -->
-
-<div id="notice">
-
-  <div class="notice-card">
-
-    <div class="notice-icon" id="noticeIcon">🏔️</div>
-
-    <h2 id="noticeTitle">Coming Soon</h2>
-
-    <p id="noticeText">
-      This experience is currently being developed.
-      Stay tuned for the next destination!
-    </p>
-
-    <button id="closeNotice" onclick="closeNotice()">
-      Continue Exploring
-    </button>
-
-  </div>
-
-</div>
-
-
-<!-- AUGMENTED REALITY -->
-
-<a-scene
-  mindar-image="imageTargetSrc: ./targets.mind; autoStart: true; uiScanning: no; uiLoading: no;"
-  color-space="sRGB"
-  renderer="colorManagement: true, physicallyCorrectLights: true"
-  vr-mode-ui="enabled: false"
-  device-orientation-permission-ui="enabled: false">
-
-  <a-camera
-    position="0 0 0"
-    look-controls="enabled: false">
-  </a-camera>
-
-  <a-entity mindar-image-target="targetIndex: 0"></a-entity>
-
-</a-scene>
-
+  </a-scene>
 
 <script>
 
-// ===================================
-// AR IMAGE RECOGNITION
-// ===================================
+  // AR IMAGE RECOGNITION
 
-let imageFound = false;
+  const scene = document.getElementById("arScene");
+  const target = document.getElementById("imageTarget");
 
-const scene = document.querySelector("a-scene");
+  let imageFound = false;
+  let cameraStarted = false;
 
-const target = document.querySelector(
-  "[mindar-image-target]"
-);
+  function showScreen(id) {
+    ["startScreen", "scanScreen", "menu", "viewer", "notice"]
+      .forEach(screenId => {
+        const el = document.getElementById(screenId);
+        if (el) el.style.display = "none";
+      });
 
-if (target) {
+    if (id) {
+      const el = document.getElementById(id);
+      el.style.display =
+        (id === "scanScreen" || id === "notice") ? "flex" : "block";
+    }
+  }
 
-  target.addEventListener("targetFound", () => {
+  async function startExperience() {
+    const button = document.getElementById("startButton");
+    const message = document.getElementById("startMessage");
 
+    button.disabled = true;
+    button.textContent = "Starting Camera...";
+    message.textContent =
+      "Please wait. Your browser may ask for camera permission.";
+
+    try {
+      const arSystem = scene.systems["mindar-image-system"];
+
+      if (!arSystem) {
+        throw new Error("AR system did not load.");
+      }
+
+      await arSystem.start();
+
+      cameraStarted = true;
+      showScreen("scanScreen");
+
+      document.getElementById("scanMessage").textContent =
+        "Camera is on. Point it at the printed target image.";
+
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "Try Again";
+
+      message.textContent =
+        "Camera could not start. Open this website in Safari or Chrome, allow camera access, and try again. (" +
+        (error && error.message ? error.message : "Camera error") + ")";
+    }
+  }
+
+  async function retryCamera() {
+    if (cameraStarted) {
+      document.getElementById("scanMessage").textContent =
+        "Camera is already running. Point it at the target image.";
+      return;
+    }
+
+    showScreen("startScreen");
+  }
+
+  target.addEventListener("targetFound", async () => {
     if (imageFound) return;
 
     imageFound = true;
 
-    document.getElementById("menu").style.display = "block";
-
-    const arSystem = scene.systems["mindar-image-system"];
-
-    if (arSystem) {
-      arSystem.stop();
+    try {
+      const arSystem = scene.systems["mindar-image-system"];
+      if (arSystem) await arSystem.stop();
+    } catch (error) {
+      // Continue to the menu if stopping the camera reports an issue.
     }
 
-    setTimeout(() => {
-      scene.style.display = "none";
-    }, 300);
-
+    scene.style.display = "none";
+    showScreen("menu");
   });
 
-}
+  target.addEventListener("targetLost", () => {
+    // Keep the menu visible after the first successful scan.
+  });
 
 
-// ===================================
-// COASTAL RESORT
-// ===================================
+  // COASTAL RESORT
 
-function openCoastal() {
+  function openCoastal() {
+    const url =
+      "https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme";
 
-  const url =
-    "https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme";
+    const opened = window.open(url, "_blank");
 
-  const newWindow = window.open(url, "_blank");
+    if (!opened) {
+      showNotice(
+        "🌊",
+        "Coastal Resort",
+        "Your browser blocked the new tab. Please allow pop-ups and tap Coastal Resort again."
+      );
+    }
+  }
 
-  if (!newWindow) {
+
+  // MOUNTAIN TOP VISITOR CENTER
+
+  function openVisitorCenter() {
+    showScreen("viewer");
+
+    document.getElementById("sceneFrame").src =
+      "https://panoramagenerator.com/embed/eslcvNY4YJ";
+  }
+
+
+  // TOURIST MARINA
+
+  function openMarina() {
     showNotice(
-      "🌊",
-      "Coastal Resort",
-      "Please allow pop-ups in your browser to open this panoramic experience."
+      "⚓",
+      "Tourist Marina",
+      "This destination is part of the Musandam 2040 project."
     );
   }
 
-}
 
+  // MOUNTAIN RESORT
 
-// ===================================
-// MOUNTAIN TOP VISITOR CENTER
-// ===================================
-
-function openVisitorCenter() {
-
-  document.getElementById("menu").style.display = "none";
-
-  document.getElementById("viewer").style.display = "block";
-
-  document.getElementById("sceneFrame").src =
-    "https://panoramagenerator.com/embed/eslcvNY4YJ";
-
-}
-
-
-// ===================================
-// TOURIST MARINA
-// ===================================
-
-function openMarina() {
-
-  showNotice(
-    "⚓",
-    "Tourist Marina",
-    "The Tourist Marina experience is currently being prepared. Thank you for exploring Musandam 2040!"
-  );
-
-}
-
-
-// ===================================
-// MOUNTAIN RESORT
-// ===================================
-
-function openMountainResort() {
-
-  showNotice(
-    "🌿",
-    "Mountain Resort",
-    "The Mountain Resort experience is currently being prepared. Stay tuned for this beautiful destination!"
-  );
-
-}
-
-
-// ===================================
-// NOTICE WINDOW
-// ===================================
-
-function showNotice(icon, title, message) {
-
-  document.getElementById("noticeIcon").textContent = icon;
-
-  document.getElementById("noticeTitle").textContent = title;
-
-  document.getElementById("noticeText").textContent = message;
-
-  document.getElementById("notice").style.display = "flex";
-
-}
-
-
-function closeNotice() {
-
-  document.getElementById("notice").style.display = "none";
-
-}
-
-
-// ===================================
-// BACK TO MAIN MENU
-// ===================================
-
-function goBack() {
-
-  document.getElementById("sceneFrame").src = "";
-
-  document.getElementById("viewer").style.display = "none";
-
-  document.getElementById("menu").style.display = "block";
-
-}
-
-
-// ===================================
-// NATURE SOUNDS
-// ===================================
-
-const soundTracks = [
-
-  {
-    name: "Ocean Waves",
-    url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Oceanwavescrushing.ogg",
-    volume: 0.16
-  },
-
-  {
-    name: "Birds Singing",
-    url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Birds_singing_in_garden.ogg",
-    volume: 0.22
-  },
-
-  {
-    name: "Flowing Water",
-    url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Flowing-water-100019.ogg",
-    volume: 0.10
-  },
-
-  {
-    name: "Gentle Breeze",
-    url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Gentle_breeze_and_birds_singing.ogg",
-    volume: 0.07
+  function openMountainResort() {
+    showNotice(
+      "🌿",
+      "Mountain Resort",
+      "This experience is coming soon. Thank you for exploring Musandam 2040!"
+    );
   }
 
-];
 
-let audioPlayers = [];
+  // NOTICE WINDOW
 
-let soundEnabled = false;
+  function showNotice(icon, title, message) {
+    document.getElementById("noticeIcon").textContent = icon;
+    document.getElementById("noticeTitle").textContent = title;
+    document.getElementById("noticeText").textContent = message;
 
+    document.getElementById("notice").style.display = "flex";
+  }
 
-// Prepare audio players
-
-function prepareSounds() {
-
-  if (audioPlayers.length > 0) return;
-
-  audioPlayers = soundTracks.map(track => {
-
-    const audio = new Audio(track.url);
-
-    audio.loop = true;
-
-    audio.preload = "none";
-
-    audio.volume = track.volume;
-
-    return audio;
-
-  });
-
-}
+  function closeNotice() {
+    document.getElementById("notice").style.display = "none";
+    document.getElementById("menu").style.display = "block";
+  }
 
 
-// Play and stop sounds
+  // BACK TO MENU
 
-async function toggleSound() {
+  function goBack() {
+    document.getElementById("sceneFrame").src = "";
+    showScreen("menu");
+  }
 
-  const button = document.getElementById("soundButton");
 
-  const status = document.getElementById("soundStatus");
+  // NATURE SOUNDS
 
-  if (soundEnabled) {
+  const soundTracks = [
+    {
+      name: "Ocean waves",
+      url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Oceanwavescrushing.ogg",
+      volume: 0.12
+    },
+    {
+      name: "Birds",
+      url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Birds_singing_in_garden.ogg",
+      volume: 0.16
+    },
+    {
+      name: "Flowing water",
+      url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Flowing-water-100019.ogg",
+      volume: 0.07
+    }
+  ];
 
-    audioPlayers.forEach(audio => {
-      audio.pause();
+  let audioPlayers = [];
+  let soundEnabled = false;
+  let soundBusy = false;
+
+  function prepareSounds() {
+    if (audioPlayers.length) return;
+
+    audioPlayers = soundTracks.map(track => {
+      const audio = new Audio(track.url);
+
+      audio.loop = true;
+      audio.preload = "none";
+      audio.volume = track.volume;
+      audio.setAttribute("playsinline", "");
+
+      return audio;
     });
-
-    soundEnabled = false;
-
-    button.textContent = "🔊 Play Nature Sounds";
-
-    status.textContent = "Nature sounds have been stopped.";
-
-    return;
-
   }
 
-  prepareSounds();
+  async function toggleSound() {
+    if (soundBusy) return;
 
-  button.textContent = "⏳ Loading Sounds...";
+    const button = document.getElementById("soundButton");
+    const status = document.getElementById("soundStatus");
 
-  status.textContent = "Please wait while the sounds load.";
+    if (soundEnabled) {
+      audioPlayers.forEach(audio => audio.pause());
 
-  const results = await Promise.allSettled(
+      soundEnabled = false;
+      button.textContent = "🔊 Play Nature Sounds";
+      status.textContent = "Nature sounds are paused.";
 
-    audioPlayers.map(audio => audio.play())
+      return;
+    }
 
-  );
+    soundBusy = true;
+    button.textContent = "Loading nature sounds...";
+    status.textContent = "Loading ocean, birds and flowing water.";
 
-  const successCount = results.filter(
-    result => result.status === "fulfilled"
-  ).length;
+    prepareSounds();
 
-  if (successCount === 0) {
+    const results = await Promise.allSettled(
+      audioPlayers.map(audio => audio.play())
+    );
 
-    soundEnabled = false;
+    const successful = results.filter(result =>
+      result.status === "fulfilled"
+    ).length;
 
-    button.textContent = "🔊 Try Playing Again";
+    soundBusy = false;
 
-    status.textContent =
-      "Unable to load sounds. Please check your internet connection.";
+    if (successful === 0) {
+      button.textContent = "🔊 Try Nature Sounds Again";
 
-    return;
+      status.textContent =
+        "The recordings could not be loaded. Check your internet connection and try again.";
 
+      return;
+    }
+
+    soundEnabled = true;
+    button.textContent = "🔇 Stop Nature Sounds";
+
+    if (successful < audioPlayers.length) {
+      status.textContent =
+        "Some recordings could not load. The available nature sounds are playing.";
+    } else {
+      status.textContent =
+        "Ocean waves • Birds • Flowing water";
+    }
   }
-
-  soundEnabled = true;
-
-  button.textContent = "🔇 Stop Nature Sounds";
-
-  if (successCount < audioPlayers.length) {
-
-    status.textContent =
-      "Some sounds could not be loaded. Other sounds are playing.";
-
-  } else {
-
-    status.textContent =
-      "Ocean Waves • Birds • Flowing Water • Gentle Breeze";
-
-  }
-
-}
 
 </script>
 
