@@ -404,12 +404,19 @@ target.addEventListener("targetLost", () => {
 
 // COASTAL RESORT
 
-function openCoastal() {
-  showScreen("viewer");
 
-  document.getElementById("sceneFrame").src =
-    "https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme";
+function openCoastal() {
+  const frame = document.querySelector("#viewer iframe");
+
+  if (!frame) {
+    alert("Viewer frame not found");
+    return;
+  }
+
+  frame.src = "https://www.360easyvr.com/gallery/new-vrview/20189?sceneId=39403&backUrl=%2Fgallery%2Fme";
+  showScreen("viewer");
 }
+
 
 
 // MOUNTAIN TOP VISITOR CENTER
