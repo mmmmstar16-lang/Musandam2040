@@ -30,14 +30,33 @@ a-scene {
   z-index: 1;
 }
 
+/* CREATOR NAME */
+.creator-credit {
+  position: fixed;
+  top: max(13px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 500;
+  color: #ff8ac7;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: .3px;
+  text-shadow: 0 2px 8px #000, 0 0 10px #ff69b4;
+  background: rgba(20, 35, 30, .65);
+  border: 1px solid rgba(255, 138, 199, .55);
+  border-radius: 20px;
+  padding: 9px 13px;
+  pointer-events: none;
+}
+
 .screen {
   display: none;
   position: fixed;
   inset: 0;
   overflow-y: auto;
   padding: 28px 16px;
-  background: linear-gradient(rgba(8,35,29,.90), rgba(8,35,29,.96)),
-              radial-gradient(circle at top, #47735c, #102b27);
+  background:
+    linear-gradient(rgba(8,35,29,.90), rgba(8,35,29,.96)),
+    radial-gradient(circle at top, #47735c, #102b27);
 }
 
 #startScreen {
@@ -48,11 +67,13 @@ a-scene {
 }
 
 #menu { z-index: 100; }
+
 #viewer {
   z-index: 200;
   padding: 0;
   background: #102b27;
 }
+
 #notice {
   z-index: 300;
   background: rgba(0,0,0,.72);
@@ -100,7 +121,7 @@ h1 {
 }
 
 #menu { padding-top: 25px; }
-#menu h1 { margin-top: 20px; }
+#menu h1 { margin-top: 35px; }
 
 .grid {
   display: grid;
@@ -170,12 +191,13 @@ footer {
 #backButton {
   position: absolute;
   z-index: 220;
-  top: max(15px, env(safe-area-inset-top));
+  top: max(65px, calc(env(safe-area-inset-top) + 55px));
   left: 15px;
   box-shadow: 0 3px 12px #0008;
 }
 
 .notice-card { max-width: 350px; }
+
 .notice-icon { font-size: 42px; }
 
 .notice-card h2 {
@@ -192,11 +214,17 @@ footer {
 @media (max-width: 380px) {
   .place { font-size: 14px; min-height: 125px; }
   .place span { font-size: 32px; }
+  .creator-credit { font-size: 12px; }
 }
 </style>
 </head>
 
 <body>
+
+<!-- CREATOR CREDIT -->
+<div class="creator-credit">
+  Created by Mazoon Al Jaafari
+</div>
 
 <!-- START SCREEN -->
 <section id="startScreen" class="screen">
@@ -243,6 +271,7 @@ footer {
     <button class="place" type="button" onclick="openMarina()">
       <span>⚓</span>
       Tourist Marina
+      <small>Coming Soon</small>
     </button>
 
     <button class="place" type="button" onclick="openMountainResort()">
@@ -298,7 +327,7 @@ footer {
   </div>
 </section>
 
-<!-- AUGMENTED REALITY CAMERA -->
+<!-- AUGMENTED REALITY -->
 <a-scene
   id="arScene"
   mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: no; uiLoading: no;"
@@ -327,7 +356,6 @@ const scene = document.getElementById("arScene");
 const target = document.getElementById("imageTarget");
 
 let imageFound = false;
-let cameraStarted = false;
 
 function showScreen(id) {
   ["startScreen", "menu", "viewer", "notice"].forEach(screenId => {
@@ -358,10 +386,7 @@ async function startExperience() {
 
     await arSystem.start();
 
-    cameraStarted = true;
-
-    // Hide all instructions and show the live camera immediately.
-    // The AR camera remains visible behind the hidden screens.
+    // Show the live camera immediately after permission.
     showScreen(null);
 
   } catch (error) {
@@ -374,7 +399,7 @@ async function startExperience() {
   }
 }
 
-// When the target image is recognized, open the menu.
+// Open menu when the target image is recognized.
 target.addEventListener("targetFound", async () => {
   if (imageFound) return;
 
@@ -392,7 +417,7 @@ target.addEventListener("targetFound", async () => {
 });
 
 target.addEventListener("targetLost", () => {
-  // Keep the menu visible after the first successful scan.
+  // Keep the menu visible after successful recognition.
 });
 
 
@@ -422,7 +447,7 @@ function openMarina() {
   showNotice(
     "⚓",
     "Tourist Marina",
-    "This destination is part of the Musandam 2040 project."
+    "This destination is coming soon. Thank you for exploring Musandam 2040!"
   );
 }
 
