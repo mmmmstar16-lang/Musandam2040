@@ -87,20 +87,27 @@
       justify-content: center;
     }
 
-    /* Creator credit */
-    #creatorCredit {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 500;
-      color: #ff8fc7;
-      font-size: 13px;
-      font-weight: 800;
-      text-shadow: 0 2px 6px #000;
-      background: rgba(0,0,0,.35);
-      padding: 7px 11px;
-      border-radius: 20px;
-      pointer-events: none;
+ /* Creator Credit */
+#creatorCredit {
+  position: fixed !important;
+  top: 15px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  z-index: 9999999 !important;
+
+  color: #ff69b4 !important;
+  font-size: 21px !important;
+  font-weight: 900 !important;
+  font-family: Arial, sans-serif;
+
+  background: rgba(0,0,0,0.45);
+  padding: 9px 16px;
+  border-radius: 20px;
+  text-shadow: 0 2px 5px #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
     }
 
     .welcome-card, .notice-card {
